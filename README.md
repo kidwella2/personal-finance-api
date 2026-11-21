@@ -61,3 +61,21 @@ See the [API guide](code/api/README.md) for more details.
 - `code/nginx.conf` configures NGINX for the API.
 - `presentation/` contains the endpoint tutorial.
 - `plan/acceptance.md` contains the acceptance criteria.
+
+## Sources and AI assistance
+
+The project started from the ASE 230 Module 1 REST API example in
+`ase230/module1/code/6_RestAPI/` and was edited for this personal finance API.
+Setup and running guidance was informed by these Module 1 PDFs:
+
+- `ase230/module1/pdf/6_RestAPI/0. Shell Script for Automation.pdf`
+- `ase230/module1/pdf/5_Webserver_using_NGINX/1. Introduction and Installation of NGINX.pdf`
+- `ase230/module1/pdf/5_Webserver_using_NGINX/2. Setting up NGINX for PHP.pdf`
+- `ase230/module1/pdf/2_Connect_PHP_with_MySQL/2. Connect PHP Server with MySQL.pdf`
+- `ase230/module1/pdf/2_Connect_PHP_with_MySQL/3. CRUD operation using PDO.pdf`
+- `ase230/module1/pdf/6_RestAPI/2. Building REST API Server with PHP and JSON.pdf`
+- `ase230/module1/pdf/6_RestAPI/3. Connecting REST API Server to MySQL with PDO.pdf`
+- `ase230/module1/pdf/6_RestAPI/4. Testing REST API Server.pdf`
+
+GitHub Copilot Chat in VS Code was used to streamline edits to existing files.
+Its suggestions were reviewed, and the implementation and tests were checked.
