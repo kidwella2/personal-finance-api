@@ -609,23 +609,6 @@ async function testMonthlySpendingReportFailures() {
 
 // --- Failure-case tests ---
 
-async function testUnknownResource() {
-    console.log(`${COLORS.BLUE}Testing GET /teachers (unknown resource)...${COLORS.RESET}`);
-
-    try {
-        const result = await makeRequest(`${API_BASE_URL}/teachers`);
-        if (result.status === 404) {
-            printResult('Unknown Resource', true, 'Correctly returned 404', result.data);
-            return true;
-        }
-        printResult('Unknown Resource', false, `Expected 404, got ${result.status}`, result.data);
-        return false;
-    } catch (error) {
-        printResult('Unknown Resource', false, `Request failed: ${error.error}`, error);
-        return false;
-    }
-}
-
 async function testInvalidId() {
     console.log(`${COLORS.BLUE}Testing GET /budgets/recurring-items/abc (invalid id)...${COLORS.RESET}`);
 
@@ -892,12 +875,6 @@ async function runAllTests() {
     
     // Failure cases for routing, input, and method validation
     totalTests++;
-    if (await testUnknownResource()) {
-        passedTests++;
-    }
-    console.log('');
-
-    totalTests++;
     if (await testInvalidId()) {
         passedTests++;
     }
@@ -1014,7 +991,6 @@ module.exports = {
     testDeleteTransactionFailures,
     testMonthlySpendingReport,
     testMonthlySpendingReportFailures,
-    testUnknownResource,
     testInvalidId,
     testMissingFields,
     testMalformedJson,

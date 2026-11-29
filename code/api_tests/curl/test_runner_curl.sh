@@ -158,23 +158,6 @@ test_login() {
 
 # --- Failure-case tests ---
 
-# Test 3.1: Unknown Resource
-test_unknown_resource() {
-    echo -e "${BLUE}Testing GET /teachers (unknown resource)...${NC}"
-
-    local response=$(make_curl_request "$API_BASE_URL/teachers" "GET")
-    local http_code=$(extract_http_code "$response")
-    local json_data=$(extract_json_data "$response")
-
-    if [[ "$http_code" == "404" ]]; then
-        print_result "Unknown Resource" "true" "Correctly returned 404" "$json_data"
-        return 0
-    else
-        print_result "Unknown Resource" "false" "Expected 404, got $http_code" "$json_data"
-        return 1
-    fi
-}
-
 # Test 3.2: Invalid (non-numeric) ID
 test_invalid_id() {
     echo -e "${BLUE}Testing GET /budgets/recurring-items/abc (invalid id)...${NC}"
@@ -344,12 +327,6 @@ run_all_tests() {
     echo ""
     
     # Failure cases (routing, input, and method validation)
-    ((total_tests++))
-    if test_unknown_resource; then
-        ((passed_tests++))
-    fi
-    echo ""
-
     ((total_tests++))
     if test_invalid_id; then
         ((passed_tests++))

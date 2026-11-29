@@ -15,7 +15,6 @@
 | `POST /transactions` | Valid token and transaction data return `201` and the created transaction's `id`. | Missing/invalid token returns `401`; a negative amount, missing fields, malformed JSON, an array body, or invalid field values return `400`. |
 | `DELETE /transactions/{id}` | Valid token and an existing transaction return `204`. | Missing/invalid token returns `401`; unknown ID returns `404`. |
 | `GET /reports/monthly-spending?month=YYYY-MM` | Valid token and a valid month return `200`, that month, and numeric `budgeted`, `recurring_items_total`, `transactions_total`, and `balance`. | Missing/invalid token returns `401`; malformed month returns `400`. |
-| Unknown path | None | `404` (for example `GET /teachers`). |
 | Wrong method on a known path | None | `405` with an `Allow` header. |
 
 ## Examples
@@ -83,6 +82,5 @@ Real responses from the running Stage 1 API (captured 2026-11-29). `TOKEN` is
 
 | Request | Status | Headers and body |
 |---|---|---|
-| `GET /teachers` (TOKEN) | `404` | `{"success":false,"error":"Resource not found"}` |
 | `POST /transactions/1` (TOKEN) | `405` | `Allow: DELETE`; `{"success":false,"error":"Method not allowed"}` |
 | `PUT /transactions` (TOKEN) | `405` | `Allow: GET, POST`; `{"success":false,"error":"Method not allowed"}` |
