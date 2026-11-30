@@ -20,13 +20,13 @@
 ## Examples
 
 Real responses from the running Stage 1 API (captured 2026-11-29). `TOKEN` is
-`john-demo-token`.
+the token returned by `POST /login`.
 
 ### Login and authentication
 
 | Request | Status | Body |
 |---|---|---|
-| `POST /login` `{"username":"john","password":"Secret123"}` | `200` | `{"message":"Login successful","token":"john-demo-token","user":"john","expires_in":3600}` |
+| `POST /login` `{"username":"john","password":"Secret123"}` | `200` | `{"message":"Login successful","token":"<token>","user":"john","expires_in":3600}` |
 | `POST /login` `{"username":"john","password":"wrong"}` | `401` | `{"error":"Invalid username or password"}` |
 | `GET /budgets/current` (no token) | `401` | `{"error":"Bearer token required"}` |
 | `GET /budgets/current` (token `invalid-token`) | `401` | `{"error":"Invalid or expired token"}` |

@@ -17,3 +17,18 @@ CREATE TABLE IF NOT EXISTS transactions (
   amount DECIMAL(15, 2) NOT NULL,
   INDEX idx_transactions_month (month)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS users (
+  username VARCHAR(50) NOT NULL PRIMARY KEY,
+  password_hash VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO users (username, password_hash) VALUES
+  ('john', '$2y$12$hoeZX8iT0atExsMx2kSGieed2mFx0sQkn0npJlYSGxL0cloQDEFu6'),
+  ('admin', '$2y$12$CObnk0SUPBzqFXPKOfO/WOdQnP16n.F3yDrA6NUxd2FPq3JTX/Vrm');
+
+CREATE TABLE IF NOT EXISTS api_tokens (
+  token_hash CHAR(64) NOT NULL PRIMARY KEY,
+  username VARCHAR(50) NOT NULL,
+  expires_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

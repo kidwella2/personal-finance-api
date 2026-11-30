@@ -10,25 +10,27 @@ if (!isset($input['username']) || !isset($input['password'])) {
     sendJsonError(400, 'Username and password required');
 }
 
-$users = [
-    'john' => 'Secret123',
-    'admin' => 'Admin123',
-];
-
 $username = $input['username'];
 $password = $input['password'];
-if (!isset($users[$username]) || $users[$username] !== $password) {
+
+$pdo = db();
+$statement = $pdo->prepare('SELECT password_hash FROM users WHERE username = :username');
+$statement->execute([':username' => $username]);
+$passwordHash = $statement->fetchColumn();
+if ($passwordHash === false || !password_verify($password, $passwordHash)) {
     sendJsonError(401, 'Invalid username or password');
 }
 
-$demoTokens = [
-    'john' => 'john-demo-token',
-    'admin' => 'admin-demo-token',
-];
+$token = generateSecureToken();
+$statement = $pdo->prepare(
+    'INSERT INTO api_tokens (token_hash, username, expires_at) ' .
+    'VALUES (:token_hash, :username, DATE_ADD(NOW(), INTERVAL 1 HOUR))'
+);
+$statement->execute([':token_hash' => hash('sha256', $token), ':username' => $username]);
 
 sendJsonSuccess([
     'message' => 'Login successful',
-    'token' => $demoTokens[$username],
+    'token' => $token,
     'user' => $username,
     'expires_in' => 3600,
 ]);

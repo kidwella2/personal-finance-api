@@ -24,12 +24,13 @@ Authorization: Bearer <token>
 
 Demo accounts:
 
-| Username | Password | Token |
-|---|---|---|
-| `john` | `Secret123` | `john-demo-token` |
-| `admin` | `Admin123` | `admin-demo-token` |
+| Username | Password |
+|---|---|
+| `john` | `Secret123` |
+| `admin` | `Admin123` |
 
-Tokens are fixed demo values and do not expire; `expires_in` is informational.
+Login returns a random token that expires after one hour (`expires_in` is in
+seconds).
 The API also accepts unauthenticated `OPTIONS` preflight requests with an empty
 response.
 
@@ -69,7 +70,7 @@ The map includes every supported finance route.
 **Output — `200`:** `message`, `token`, `user`, and `expires_in`.
 
 ```json
-{"message":"Login successful","token":"john-demo-token","user":"john","expires_in":3600}
+{"message":"Login successful","token":"<token>","user":"john","expires_in":3600}
 ```
 
 Missing credentials return `400`; invalid credentials return `401`. Errors have
@@ -180,7 +181,7 @@ Invalid or missing month returns `400`.
 
 ```bash
 curl -i -X POST http://localhost:8080/transactions \
-  -H "Authorization: Bearer john-demo-token" \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"month":"2026-01","name":"gas","amount":40.87}'
 ```
@@ -191,7 +192,7 @@ curl -i -X POST http://localhost:8080/transactions \
 
 ```bash
 curl -i -X POST http://localhost:8080/transactions \
-  -H "Authorization: Bearer john-demo-token" \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"month":"2026-01","name":"gas","amount":-1}'
 ```

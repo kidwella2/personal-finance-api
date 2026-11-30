@@ -25,11 +25,11 @@ HTTP Request ───► index.php ───► PDO endpoints ───► MySQ
 | `DELETE` | `/transactions/{id}` | Delete a transaction | None |
 | `GET` | `/reports/monthly-spending?month=YYYY-MM` | Get monthly spending totals | None |
 
-All finance data endpoints require `Authorization: Bearer <token>`. Login reuses
-the demo accounts `john` / `Secret123` and `admin` / `Admin123`
-and returns the fixed demo tokens `john-demo-token` and `admin-demo-token`.
-This is only a local learning example: tokens do not expire, even though the
-response includes the demo `expires_in` field.
+All finance data endpoints require `Authorization: Bearer <token>`. Login checks
+the demo accounts `john` / `Secret123` and `admin` / `Admin123` (stored with
+hashed passwords in the `users` table) and returns a random token. Only the
+token's hash is stored in the `api_tokens` table, and it expires after one hour.
+This is only a local learning example.
 
 ---
 

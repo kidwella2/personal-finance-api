@@ -23,19 +23,18 @@ function getBearerToken() {
 }
 
 /**
- * Simple token validation (for demo purposes)
- * In real applications, check dataabase with expiration
+ * Check a token against the database
+ * Tokens are stored as SHA-256 hashes and expire after one hour
  * @param string $token
  * @return string|false Username if valid, false if invalid
  */
 function isValidToken($token) {
-    // Demo tokens - in real app, check database
-    $validTokens = [
-        'john-demo-token' => 'john',
-        'admin-demo-token' => 'admin'
-    ];
-    
-    return isset($validTokens[$token]) ? $validTokens[$token] : false;
+    $statement = db()->prepare(
+        'SELECT username FROM api_tokens WHERE token_hash = :token_hash AND expires_at > NOW()'
+    );
+    $statement->execute([':token_hash' => hash('sha256', $token)]);
+
+    return $statement->fetchColumn();
 }
 
 /**
