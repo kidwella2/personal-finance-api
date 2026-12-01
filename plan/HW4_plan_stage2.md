@@ -24,19 +24,37 @@ Plan at least two milestones. The milestones you enter here are the denominator 
 
 ### Milestone 1 Submission
 
-1. **What:** Implement the Stage 1 API contract in Laravel with Eloquent models and relationships and Bearer authentication; adapt the shell script, configure `run.sh`, and run the shared acceptance tests with side-by-side results.  
-2. **When (Plan):** December 5, 2026
-3. **When (Actual):** TBD  
-4. **Comment:** Verify authorized and rejected token cases and document the prerequisites and test results.
+1. **What:** Correct the Stage 1 Bearer authentication and API contract, preparing the Stage 1 implementation for conversion to Laravel.  
+2. **When (Plan):** November 30, 2026
+3. **When (Actual):** November 30, 2026
+4. **Comment:** Verify the corrected authentication and contract behavior before beginning the Laravel conversion.
 
 ---
 
 ### Milestone 2 Submission
 
-1. **What:** Configure Docker/Compose and `setup.sh`, verify the shared acceptance tests pass against the container, publish the adapted Hugo tutorial to GitHub Pages with GitHub Actions, complete `comparison.md`, and finish the Stage 2 evaluation.  
+1. **What:** Convert the Stage 1 API to Laravel, implementing the corrected API contract with Eloquent models and relationships and Bearer authentication; configure `run.sh` and verify the shared acceptance tests against the Laravel implementation with side-by-side results.  
+2. **When (Plan):** December 5, 2026
+3. **When (Actual):** TBD  
+4. **Comment:** Verify authorized and rejected token cases and document the Laravel prerequisites and test results.
+
+---
+
+### Milestone 3 Submission
+
+1. **What:** Configure Docker/Compose and `setup.sh`, then verify the shared acceptance tests pass against the container.  
+2. **When (Plan):** December 8, 2026
+3. **When (Actual):** TBD  
+4. **Comment:** Ensure the container setup and test instructions work and keep the runnable stages and their results clearly identified in the repository.
+
+---
+
+### Milestone 4 Submission
+
+1. **What:** Publish the adapted Hugo tutorial to GitHub Pages with GitHub Actions, complete `comparison.md`, and finish the Stage 2 evaluation.  
 2. **When (Plan):** December 10, 2026
 3. **When (Actual):** TBD  
-4. **Comment:** Include setup, run, and test guidance; the comparison should cover automation benefits, costs, remaining manual work, and test-result links. Keep both runnable stages and their results clearly identified in the repository.
+4. **Comment:** Include setup, run, and test guidance; the comparison should cover automation benefits, costs, remaining manual work, and test-result links.
 
 ---
 

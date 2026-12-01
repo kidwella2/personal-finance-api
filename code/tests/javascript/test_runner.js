@@ -3,7 +3,7 @@
  * Simple REST API Tests for Personal Finance API
  * 
  * This script demonstrates how to test REST APIs using Node.js
- * Run with: node test_runner.js
+ * Run with: bash run_tests.sh
  * 
  * Make sure your PHP API server is running on http://localhost:8080
  */
@@ -16,8 +16,8 @@ const path = require('path');
 const util = require('util');
 
 // Configuration
-const API_BASE_URL = 'http://localhost:8080';
-const RESULTS_FILE = path.join(__dirname, 'test_results.txt');
+const API_BASE_URL = (process.env.API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '');
+const RESULTS_FILE = process.env.RESULTS_FILE || path.join(__dirname, 'test_results.txt');
 let apiToken = '';
 const COLORS = {
     RESET: '\x1b[0m',
@@ -157,8 +157,18 @@ async function testLogin() {
             password: 'Secret123'
         });
         if (result.status === 200 && typeof result.data.token === 'string' && result.data.token.length > 0) {
+            const secondLogin = await makeRequest(`${API_BASE_URL}/login`, 'POST', {
+                username: 'john',
+                password: 'Secret123'
+            });
+            if (secondLogin.status !== 200 || !secondLogin.data ||
+                typeof secondLogin.data.token !== 'string' ||
+                secondLogin.data.token === result.data.token) {
+                printResult('Login', false, 'Expected a unique bearer token for each login', secondLogin.data);
+                return false;
+            }
             apiToken = result.data.token;
-            printResult('Login', true, 'Received a non-empty bearer token', result.data);
+            printResult('Login', true, 'Received a unique non-empty bearer token', result.data);
             return true;
         }
         printResult('Login', false, `Expected a bearer token, got ${result.status}`, result.data);
@@ -950,7 +960,7 @@ if (require.main === module) {
     console.error = captureOutput(originalError);
 
     console.log(`${COLORS.CYAN}Simple REST API Testing Tool${COLORS.RESET}`);
-    console.log(`${COLORS.YELLOW}Usage: node test_runner.js [--verbose]${COLORS.RESET}`);
+    console.log(`${COLORS.YELLOW}Usage: bash run_tests.sh [--verbose]${COLORS.RESET}`);
     console.log(`Test results will be saved to ${RESULTS_FILE}`);
     console.log('');
     

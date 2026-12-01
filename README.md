@@ -18,19 +18,26 @@ git clone https://github.com/kidwella2/personal-finance-api.git
 cd personal-finance-api
 ```
 
+### Stage 1 requirements
+
+- **Node.js:** `26.13.0`
+- **Port:** `8080` must be free.
+
 Set up the API and MySQL:
 
 ```bash
-bash code/api/ensure_install_packages.sh
+bash code/stage1/api/ensure_install_packages.sh
 ```
 
 The setup may ask for an administrator or MySQL root password and may change
 the password of the local `ase230` MySQL account.
 
+The `john` and `admin` demo accounts are for local testing only.
+
 Start NGINX and the API:
 
 ```bash
-bash code/api/start_server.sh
+bash code/stage1/api/start_server.sh
 ```
 
 Open the [API test page](http://localhost:8080/finance_api_test.html), click
@@ -39,27 +46,27 @@ Open the [API test page](http://localhost:8080/finance_api_test.html), click
 Run the automated API tests:
 
 ```bash
-node code/api_tests/javascript/test_runner.js
+bash code/tests/javascript/run_tests.sh
 ```
 
-In Windows PowerShell, if Node.js is installed there, use
-`node "code\api_tests\javascript\test_runner.js"`. The tests change database
-data; there is no separate unit-test suite.
+Each Stage 1 run drops and recreates `finance_db`, deleting its existing data.
+The runner also accepts `API_BASE_URL` and `RESULTS_FILE` overrides.
 
 Stop the API:
 
 ```bash
-bash code/api/stop_server.sh
+bash code/stage1/api/stop_server.sh
 ```
 
-See the [API guide](code/api/README.md) for more details.
+See the [Stage 1 API guide](code/stage1/api/README.md) for more details.
 
 ## Repository layout
 
-- `code/api/` contains the API, its runtime files, and setup instructions.
-- `code/api_tests/` contains the API test runners.
-- `code/nginx.conf` configures NGINX for the API.
+- `code/stage1/api/` contains the PHP API, its runtime files, and setup instructions.
+- `code/stage1/nginx.conf` configures NGINX for Stage 1.
+- `code/tests/` contains the API test runners.
 - `presentation/` contains the endpoint tutorial.
+- `plan/HW4_plan_stage2.md` contains the Stage 2 milestones.
 - `plan/acceptance.md` contains the acceptance criteria.
 
 ## Sources and AI assistance

@@ -46,7 +46,7 @@ cd personal-finance-api
 From the repository root, run the setup script:
 
 ```bash
-bash code/api/ensure_install_packages.sh
+bash code/stage1/api/ensure_install_packages.sh
 ```
 
 The script installs the required tools, starts MySQL, and creates the database
@@ -61,7 +61,7 @@ account's password.
 From the repository root, run:
 
 ```bash
-bash code/api/start_server.sh
+bash code/stage1/api/start_server.sh
 ```
 
 The script starts NGINX and PHP-FPM. If port 8080 is already in use, stop the
@@ -84,19 +84,19 @@ There is no separate unit-test suite. To run the API integration tests, return
 to the repository root and run:
 
 ```bash
-node code/api_tests/javascript/test_runner.js
+bash code/tests/javascript/run_tests.sh
 ```
 
-On Windows, the same command is `node "code\api_tests\javascript\test_runner.js"`.
-The tests change database data. Results appear in the terminal and in
-`code/api_tests/javascript/test_results.txt`.
+The command resets `finance_db` before testing, deleting its existing data.
+On Windows, run it from Ubuntu WSL. Results appear in the terminal and in
+`code/tests/javascript/test_results.txt`.
 
 ### Stop the API
 
 From the repository root, run:
 
 ```bash
-bash code/api/stop_server.sh
+bash code/stage1/api/stop_server.sh
 ```
 
 ### Reset the database
@@ -104,7 +104,7 @@ bash code/api/stop_server.sh
 To delete the API's saved data and start over:
 
 ```bash
-bash code/api/reset_db.sh
+bash code/stage1/api/reset_db.sh
 ```
 
 ---
@@ -126,7 +126,7 @@ Before considering reinstallation, check if your issue matches one of these comm
 - **`Address already in use` (Port 8080)**: Stop the application already using port 8080 before starting NGINX.
 - **MySQL Connection / Credentials Error**: If the database service stopped or credentials fell out of sync, re-run:
   ```bash
-  bash code/api/ensure_install_packages.sh
+  bash code/stage1/api/ensure_install_packages.sh
   ```
 - **Web page does not load in browser**: Ensure NGINX and PHP-FPM are running and navigate to `http://localhost:8080/finance_api_test.html`. Do not open the HTML file directly from your operating system's file manager (`file:///...`).
 - **If problems persist**: Only after the steps above fail should you consider the complete reinstallation below.
@@ -146,7 +146,7 @@ Use this script only if your PHP or MySQL installation is severely corrupted and
 # 1. Stop NGINX using the command above and stop any PHP development server
 
 # 2. Run the interactive uninstaller
-bash code/api/ensure_delete_packages.sh
+bash code/stage1/api/ensure_delete_packages.sh
 ```
 
 - **Safety Prompt**: In interactive mode, the script requires you to type `DELETE` in all capital letters before proceeding.
@@ -158,4 +158,4 @@ bash code/api/ensure_delete_packages.sh
 - **Post-Deletion Verification**: Clears command cache (`hash -r`) and verifies that `php`, `mysql`, `mysqld`, and `mysqladmin` are no longer in `PATH`.
 - *(The `--yes` flag is reserved strictly for disposable CI/CD containers and virtual machines).*
 
-After deletion, run `bash code/api/ensure_install_packages.sh` to perform a fresh Homebrew/APT-managed installation.
+After deletion, run `bash code/stage1/api/ensure_install_packages.sh` to perform a fresh Homebrew/APT-managed installation.
