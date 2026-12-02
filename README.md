@@ -64,6 +64,8 @@ See the [Stage 1 API guide](code/stage1/api/README.md) for more details.
 
 - `code/stage1/api/` contains the PHP API, its runtime files, and setup instructions.
 - `code/stage1/nginx.conf` configures NGINX for Stage 1.
+- `code/stage2/` contains the Laravel Stage 2 scaffold.
+- `code/conversion/` contains the Stage 2 setup scripts and guidance.
 - `code/tests/` contains the API test runners.
 - `presentation/` contains the endpoint tutorial.
 - `plan/HW4_plan_stage2.md` contains the Stage 2 milestones.
