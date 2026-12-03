@@ -60,11 +60,63 @@ bash code/stage1/api/stop_server.sh
 
 See the [Stage 1 API guide](code/stage1/api/README.md) for more details.
 
+### Stage 2 Laravel API
+
+Use Ubuntu/WSL or macOS, PHP 8.4+ with `pdo_mysql`, Composer, MySQL,
+`mysqladmin`, OpenSSL, and `unzip`. MySQL must already be running and port
+`8000` must be free. The setup script creates a **separate**
+`finance_stage2` database and user; it does not use or reset Stage 1's
+`finance_db`. On Linux/WSL it may ask for your `sudo` password. On macOS,
+set `MYSQL_ROOT_PASSWORD` if the MySQL root account requires one.
+
+From the repository root:
+
+```bash
+bash code/conversion/prepare_stage2.sh
+cd code/stage2
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+The script generates a database password in `code/stage2/.env` and saves an
+existing `.env` as `.env.backup`; never commit either file. It refuses to
+overwrite differing application files, a different existing backup, or an unrelated
+existing Stage 2 database/account. See the [conversion guide](code/conversion/README.md)
+for reruns and template maintenance. Migrations and seeding write to
+`finance_stage2`. Seeding adds the local-only demo
+accounts `john` / `Secret123` and `admin` / `Admin123` if absent, without
+resetting existing users. Do not use these accounts in production. Like
+Stage 1, all authenticated users share the same finance records. Stage 1
+records and tokens are not copied.
+
+In another terminal at the repository root, run the shared tests against the
+Stage 2 server:
+
+```bash
+API_BASE_URL=http://127.0.0.1:8000 \
+RESULTS_FILE=/tmp/finance-stage2-results.txt \
+node code/tests/javascript/test_runner.js
+```
+
+The tests modify Stage 2's budget and create/delete records and tokens; use a
+disposable Stage 2 database. Do **not** use `run_tests.sh` for this: it resets
+the Stage 1 database. The shared runner was verified with Node.js 22.22.1.
+The optional Stage 2 PHPUnit suite defaults to an in-memory SQLite database and requires
+PHP's `pdo_sqlite` extension:
+
+```bash
+cd code/stage2
+php artisan test
+```
+
+The suite migrates and modifies its configured test database. Environment
+variables such as `DB_CONNECTION` and `DB_DATABASE` can override the in-memory
+defaults; if set, ensure they point to a disposable database, never Stage 1.
+
 ## Repository layout
 
 - `code/stage1/api/` contains the PHP API, its runtime files, and setup instructions.
 - `code/stage1/nginx.conf` configures NGINX for Stage 1.
-- `code/stage2/` contains the Laravel Stage 2 scaffold.
+- `code/stage2/` contains the Laravel Stage 2 API.
 - `code/conversion/` contains the Stage 2 setup scripts and guidance.
 - `code/tests/` contains the API test runners.
 - `presentation/` contains the endpoint tutorial.
