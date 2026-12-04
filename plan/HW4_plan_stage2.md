@@ -35,7 +35,7 @@ Plan at least two milestones. The milestones you enter here are the denominator 
 
 1. **What:** Convert the Stage 1 API to Laravel, implementing the corrected API contract with Eloquent models and relationships and Bearer authentication; configure `run.sh` and verify the shared acceptance tests against the Laravel implementation with side-by-side results.  
 2. **When (Plan):** December 5, 2026
-3. **When (Actual):** TBD  
+3. **When (Actual):** December 4, 2026
 4. **Comment:** Verify authorized and rejected token cases and document the Laravel prerequisites and test results.
 
 ---
