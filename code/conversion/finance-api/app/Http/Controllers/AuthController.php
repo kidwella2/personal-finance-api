@@ -13,12 +13,12 @@ class AuthController extends Controller
     {
         $input = json_decode($request->getContent());
         if (! is_object($input) || ! isset($input->username, $input->password)
-            || ! is_string($input->username) || ! is_string($input->password)) {
+            || ! is_scalar($input->username) || ! is_scalar($input->password)) {
             return response()->json(['error' => 'Username and password required'], 400);
         }
 
-        $user = User::where('username', $input->username)->first();
-        if (! $user || ! Hash::check($input->password, $user->password)) {
+        $user = User::where('username', (string) $input->username)->first();
+        if (! $user || ! Hash::check((string) $input->password, $user->password)) {
             return response()->json(['error' => 'Invalid username or password'], 401);
         }
 

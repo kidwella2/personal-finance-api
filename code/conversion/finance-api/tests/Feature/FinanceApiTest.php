@@ -24,6 +24,8 @@ class FinanceApiTest extends TestCase
         $this->assertNotSame($first->json('token'), $second->json('token'));
         $this->postJson('/login', ['username' => 'admin', 'password' => 'Admin123'])->assertOk();
         $this->postJson('/login', ['username' => 'john', 'password' => 'wrong'])->assertStatus(401);
+        $this->postJson('/login', ['username' => 'john', 'password' => 123])->assertStatus(401);
+        $this->postJson('/login', ['username' => 123, 'password' => 'wrong'])->assertStatus(401);
         $this->postJson('/login', [])->assertStatus(400);
 
         $token = User::where('username', 'john')->firstOrFail()->tokens()->firstOrFail();
@@ -107,6 +109,30 @@ class FinanceApiTest extends TestCase
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
         ])->assertOk()->assertHeader('Access-Control-Allow-Origin', '*')
             ->assertHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    }
+
+    public function test_regular_and_error_responses_include_stage_one_cors_headers(): void
+    {
+        foreach (['/', '/transactions', '/unknown'] as $path) {
+            $this->get($path)->assertHeader('Access-Control-Allow-Origin', '*')
+                ->assertHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+                ->assertHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        }
+    }
+
+    public function test_head_requests_and_unadvertised_health_route_match_stage_one(): void
+    {
+        foreach ([
+            '/budgets/current' => 'GET, PUT',
+            '/budgets/recurring-items' => 'GET, POST',
+            '/transactions' => 'GET, POST',
+            '/reports/monthly-spending' => 'GET',
+        ] as $path => $allowed) {
+            $this->call('HEAD', $path)->assertStatus(405)->assertHeader('Allow', $allowed);
+        }
+
+        $this->getJson('/up')->assertStatus(404)
+            ->assertExactJson(['success' => false, 'error' => 'Resource not found']);
     }
 
     public function test_demo_seeding_is_repeatable_without_resetting_existing_passwords(): void
