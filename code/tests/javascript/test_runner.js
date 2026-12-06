@@ -17,7 +17,9 @@ const util = require('util');
 
 // Configuration
 const API_BASE_URL = (process.env.API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '');
-const RESULTS_FILE = process.env.RESULTS_FILE || path.join(__dirname, 'test_results.txt');
+const RESULTS_FILE = process.env.RESULTS_FILE || (process.env.API_BASE_URL ? null : path.join(__dirname, 'test_results.txt'));
+const now = new Date();
+const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 let apiToken = '';
 const COLORS = {
     RESET: '\x1b[0m',
@@ -241,7 +243,7 @@ async function testPutCurrentBudget() {
     console.log(`${COLORS.BLUE}Testing PUT /budgets/current...${COLORS.RESET}`);
 
     const budget = {
-        month: '2026-11',
+        month: currentMonth,
         budget: 3000
     };
 
@@ -250,7 +252,7 @@ async function testPutCurrentBudget() {
         if (result.status === 200 && result.data &&
             result.data.month === budget.month &&
             result.data.budget === budget.budget) {
-            printResult('Put Current Budget', true, 'Saved the November 2026 budget', result.data);
+            printResult('Put Current Budget', true, `Saved the ${currentMonth} budget`, result.data);
             return true;
         }
         printResult('Put Current Budget', false, 'Expected the saved month and budget', result.data);
@@ -266,7 +268,7 @@ async function testPutCurrentBudgetFailures() {
 
     try {
         const unauthorized = await makeRequest(`${API_BASE_URL}/budgets/current`, 'PUT', {
-            month: '2026-11',
+            month: currentMonth,
             items: []
         }, false, '');
         const missingMonth = await makeRequest(`${API_BASE_URL}/budgets/current`, 'PUT', { items: [] });
@@ -471,7 +473,7 @@ async function testCreateTransaction() {
 
     try {
         const result = await makeRequest(`${API_BASE_URL}/transactions`, 'POST', {
-            month: '2026-11',
+            month: currentMonth,
             name: `Test transaction ${Date.now()}`,
             amount: 25
         });
@@ -492,12 +494,12 @@ async function testCreateTransactionFailures() {
 
     try {
         const unauthorized = await makeRequest(`${API_BASE_URL}/transactions`, 'POST', {
-            month: '2026-11',
+            month: currentMonth,
             name: 'Test transaction',
             amount: 25
         }, false, '');
         const negativeAmount = await makeRequest(`${API_BASE_URL}/transactions`, 'POST', {
-            month: '2026-11',
+            month: currentMonth,
             name: 'Test transaction',
             amount: -1
         });
@@ -571,12 +573,11 @@ async function testDeleteTransactionFailures() {
 }
 
 async function testMonthlySpendingReport() {
-    const month = '2026-11';
     console.log(`${COLORS.BLUE}Testing GET /reports/monthly-spending...${COLORS.RESET}`);
 
     try {
-        const result = await makeRequest(`${API_BASE_URL}/reports/monthly-spending?month=${month}`);
-        if (result.status === 200 && result.data && result.data.month === month &&
+        const result = await makeRequest(`${API_BASE_URL}/reports/monthly-spending?month=${currentMonth}`);
+        if (result.status === 200 && result.data && result.data.month === currentMonth &&
             typeof result.data.budgeted === 'number' && typeof result.data.transactions_total === 'number') {
             printResult('Monthly Spending Report', true, 'Received numeric budgeted and transaction totals', result.data);
             return true;
@@ -595,7 +596,7 @@ async function testMonthlySpendingReportFailures() {
 
     try {
         const unauthorized = await makeRequest(
-            `${API_BASE_URL}/reports/monthly-spending?month=2026-11`, 'GET', null, false, 'invalid-token');
+            `${API_BASE_URL}/reports/monthly-spending?month=${currentMonth}`, 'GET', null, false, 'invalid-token');
         const malformedMonth = await makeRequest(
             `${API_BASE_URL}/reports/monthly-spending?month=invalid`);
         const unauthorizedIsValid = unauthorized.status === 401 &&
@@ -948,6 +949,11 @@ async function runAllTests() {
 
 // Command line interface
 if (require.main === module) {
+    if (!RESULTS_FILE) {
+        console.error('Set RESULTS_FILE when using API_BASE_URL to avoid overwriting another stage\'s results.');
+        process.exit(1);
+    }
+
     const output = [];
     const originalLog = console.log;
     const originalError = console.error;

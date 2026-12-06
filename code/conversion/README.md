@@ -3,15 +3,16 @@
 From the repository root in Ubuntu/WSL or macOS, run:
 
 ```bash
-bash code/conversion/prepare_stage2.sh
+bash code/conversion/run.sh
 ```
 
-This adapts the ASE 230 Module 2 Lesson 5 `run1-5.sh` workflow. It creates a
-Laravel project when needed, copies the prepared finance API from
+The launcher adapts the ASE 230 Module 2 Lesson 5 `run1-5.sh` workflow. It
+creates a Laravel project when needed, copies the prepared finance API from
 `code/conversion/finance-api/`, installs the locked Composer dependencies,
 configures MySQL, applies migrations and seeders, and lists the routes.
-Unlike the course example, Stage 2 uses its **own** `finance_stage2` database
-and account; it does not share Stage 1's `finance_db` or copy its records.
+It then starts Laravel on port `8000`. Unlike the course example, Stage 2 uses
+its **own** `finance_stage2` database and account; it does not share Stage 1's
+`finance_db` or copy its records.
 
 The script needs PHP 8.4+ with `pdo_mysql`, Composer, MySQL, `mysqladmin`,
 OpenSSL, and `unzip`. MySQL must already be running. On Linux/WSL it may
@@ -56,9 +57,10 @@ The template is a **prewritten Laravel implementation**, not an automatic
 PHP-to-Laravel translator. The original Stage 1 API, its database, and its
 bearer tokens are not converted or copied.
 
-After setup, start the app and run the shared acceptance tests as described in
-the repository's root README. Tests modify their target database; never use
-the Stage 1 `reset_db.sh` or its test wrapper against Stage 2.
+The launcher sets up and runs the app. Run the shared acceptance tests as
+described in the repository's root README. Tests modify their target
+database; never use the Stage 1 `reset_db.sh` or its test wrapper against
+Stage 2.
 
 To verify the setup itself, run `bash code/conversion/tests/test_prepare_stage2.sh`.
 It starts a private, disposable MySQL server with networking disabled, creates
@@ -66,3 +68,11 @@ two temporary Laravel apps, and checks regeneration, safe reruns, overwrite
 protection, Stage 1 isolation, PHPUnit, and the shared acceptance tests. It
 needs the MySQL server binary, Python 3, Node.js, and curl in addition to the
 setup prerequisites, and may download Laravel dependencies.
+
+For Docker, run `bash code/stage2/setup.sh` with Docker Engine and Compose v2.
+This provisions a separate MySQL service and persistent named volume, then
+migrates and seeds the database. It publishes the API on port `8001` without
+publishing MySQL on host port `3306`. The generated `.env.docker` stores local
+credentials and must not be committed. Use
+`docker compose --env-file code/stage2/.env.docker -f code/stage2/compose.yaml down`
+to stop without deleting data; adding `--volumes` deletes the database.
