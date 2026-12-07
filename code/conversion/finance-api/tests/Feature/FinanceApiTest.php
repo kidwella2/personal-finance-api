@@ -21,7 +21,9 @@ class FinanceApiTest extends TestCase
         $first = $this->postJson('/login', ['username' => 'john', 'password' => 'Secret123'])
             ->assertOk()->assertJsonPath('user', 'john')->assertJsonPath('expires_in', 3600);
         $second = $this->postJson('/login', ['username' => 'john', 'password' => 'Secret123'])->assertOk();
+        $this->assertStringNotContainsString('|', $first->json('token'));
         $this->assertNotSame($first->json('token'), $second->json('token'));
+        $this->withToken($first->json('token'))->getJson('/transactions')->assertOk();
         $this->postJson('/login', ['username' => 'admin', 'password' => 'Admin123'])->assertOk();
         $this->postJson('/login', ['username' => 'john', 'password' => 'wrong'])->assertStatus(401);
         $this->postJson('/login', ['username' => 'john', 'password' => 123])->assertStatus(401);
@@ -31,6 +33,8 @@ class FinanceApiTest extends TestCase
         $token = User::where('username', 'john')->firstOrFail()->tokens()->firstOrFail();
         $this->assertNotSame($first->json('token'), $token->token);
         $this->assertNotNull($token->expires_at);
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token->id.'|'.$first->json('token'))->getJson('/transactions')->assertOk();
     }
 
     public function test_missing_invalid_and_expired_tokens_are_rejected(): void

@@ -44,7 +44,7 @@ Plan at least two milestones. The milestones you enter here are the denominator 
 
 1. **What:** Configure Docker/Compose and `setup.sh`, then verify the shared acceptance tests pass against the container.  
 2. **When (Plan):** December 8, 2026
-3. **When (Actual):** TBD  
+3. **When (Actual):** December 6, 2026 
 4. **Comment:** Ensure the container setup and test instructions work and keep the runnable stages and their results clearly identified in the repository.
 
 ---

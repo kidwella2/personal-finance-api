@@ -30,3 +30,46 @@ test('custom API URLs require a separate results file', () => {
         fs.rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test('Stage 2 tests reset the selected database before running', { skip: process.platform === 'win32' }, () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'finance-stage2-test-'));
+    try {
+        const tests = path.join(dir, 'code', 'tests', 'javascript');
+        const stage2 = path.join(dir, 'code', 'stage2');
+        const bin = path.join(dir, 'bin');
+        fs.mkdirSync(tests, { recursive: true });
+        fs.mkdirSync(stage2, { recursive: true });
+        fs.mkdirSync(bin);
+        fs.copyFileSync(path.join(__dirname, 'run_stage2_tests.sh'), path.join(tests, 'run_stage2_tests.sh'));
+        fs.writeFileSync(path.join(bin, 'php'), '#!/bin/sh\nprintf "%s %s %s\\n" "$DB_DATABASE" "$DB_HOST" "$*" > "$LOG"\nexit "${FAIL_RESET:-0}"\n', { mode: 0o755 });
+        fs.writeFileSync(path.join(bin, 'docker'), '#!/bin/sh\ncase " $* " in\n  *" sh -c "*) echo docker-check >> "$LOG";;\n  *" php artisan migrate:fresh --seed --force "*) echo docker-reset >> "$LOG"; exit "${FAIL_RESET:-0}";;\n  *) exit 1;;\nesac\n', { mode: 0o755 });
+        fs.writeFileSync(path.join(bin, 'node'), '#!/bin/sh\nprintf "%s %s %s\\n" "$API_BASE_URL" "$RESULTS_FILE" "$PWD" >> "$LOG"\n', { mode: 0o755 });
+
+        const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, LOG: path.join(dir, 'log') };
+        const run = (...args) => spawnSync('bash', [path.join(tests, 'run_stage2_tests.sh'), ...args], { env, encoding: 'utf8' });
+        assert.equal(run().status, 0);
+        assert.equal(fs.readFileSync(env.LOG, 'utf8'),
+            `finance_stage2 127.0.0.1 artisan migrate:fresh --seed --force\nhttp://127.0.0.1:8000 code/tests/javascript/stage2_test_results.txt ${dir}\n`);
+
+        env.FAIL_RESET = '1';
+        assert.equal(run().status, 1);
+        assert.equal(fs.readFileSync(env.LOG, 'utf8'), 'finance_stage2 127.0.0.1 artisan migrate:fresh --seed --force\n');
+
+        delete env.FAIL_RESET;
+        fs.writeFileSync(env.LOG, '');
+        assert.equal(run('--docker').status, 0);
+        assert.equal(fs.readFileSync(env.LOG, 'utf8'),
+            `docker-check\ndocker-reset\nhttp://127.0.0.1:8001 code/tests/javascript/stage2_test_results.txt ${dir}\n`);
+
+        env.FAIL_RESET = '1';
+        fs.writeFileSync(env.LOG, '');
+        assert.equal(run('--docker').status, 1);
+        assert.equal(fs.readFileSync(env.LOG, 'utf8'), 'docker-check\ndocker-reset\n');
+
+        fs.writeFileSync(env.LOG, '');
+        assert.equal(run('--dockerr').status, 1);
+        assert.equal(fs.readFileSync(env.LOG, 'utf8'), '');
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});

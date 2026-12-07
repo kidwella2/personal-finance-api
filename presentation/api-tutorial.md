@@ -14,6 +14,25 @@ Requests and responses use JSON; MySQL stores the finance data.
 
 ---
 
+## Stage 2 setup
+
+For Docker (preferred), use Docker Engine, Compose v2, and OpenSSL:
+
+```bash
+bash code/stage2/setup.sh
+```
+
+It serves the API at `http://localhost:8001` using a separate MySQL volume,
+without exposing MySQL on host port `3306`. Deleting the volume deletes its
+database. Alternatively, with PHP 8.4+, Composer, and MySQL on Ubuntu/WSL or
+macOS, run `bash code/conversion/run.sh` for the local API on port `8000`.
+Local credentials are in the ignored `.env` or `.env.docker` files; do not
+commit them. See the root README for acceptance test commands.
+Demo accounts below are local-only. Acceptance tests change the budget and
+create/delete records and tokens, so run them against disposable data.
+
+---
+
 ## Authentication
 
 Login is public. All finance endpoints require this header:
@@ -22,7 +41,7 @@ Login is public. All finance endpoints require this header:
 Authorization: Bearer <token>
 ```
 
-Demo accounts:
+Local demo accounts only:
 
 | Username | Password |
 |---|---|

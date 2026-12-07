@@ -58,9 +58,9 @@ PHP-to-Laravel translator. The original Stage 1 API, its database, and its
 bearer tokens are not converted or copied.
 
 The launcher sets up and runs the app. Run the shared acceptance tests as
-described in the repository's root README. Tests modify their target
-database; never use the Stage 1 `reset_db.sh` or its test wrapper against
-Stage 2.
+described in the repository's root README. Each Stage 2 test run resets its
+target Stage 2 database and deletes its data; never use the Stage 1
+`reset_db.sh` or its test wrapper against Stage 2.
 
 To verify the setup itself, run `bash code/conversion/tests/test_prepare_stage2.sh`.
 It starts a private, disposable MySQL server with networking disabled, creates

@@ -64,34 +64,31 @@ See the [Stage 1 API guide](code/stage1/api/README.md) for more details.
 
 #### Docker (preferred)
 
-Use Docker Engine, Compose v2, OpenSSL, and a free port `8001`. If using
-Docker Desktop, start it and wait for Docker Engine to be running first. From
-the repository root in Ubuntu/WSL or macOS:
+- **Docker:** Docker Engine and Compose v2. Start Docker Desktop first, if used.
+- **Tools:** OpenSSL and Node.js (verified with `22.22.1`).
+- **Port:** `8001` must be free.
+
+Set up and start Stage 2 from Ubuntu/WSL or macOS:
 
 ```bash
 bash code/stage2/setup.sh
 ```
 
-The container uses a separate MySQL service and persistent named volume, and
-does not expose MySQL on host port `3306`. The generated
-`code/stage2/.env.docker` contains local credentials; do not commit it.
+Docker uses a separate MySQL volume. Do not commit the generated
+`code/stage2/.env.docker` credentials.
 
-Open [http://127.0.0.1:8001/](http://127.0.0.1:8001/) to check the API's
-JSON response. The Stage 1 browser test page targets port `8080`; it is not a
-Stage 2 test page. For manual API requests, see the
-[endpoint tutorial](presentation/api-tutorial.md) and use port `8001`.
+Open the [Stage 2 API test page](http://localhost:8001/finance_api_test.html),
+click **POST /login**, and use the buttons to test the endpoints. The page
+changes Stage 2 data; use disposable data.
 
-Run the shared acceptance tests in PowerShell from the repository root with
-Node.js (verified with 22.22.1):
+Run the automated API tests:
 
-```powershell
-$env:API_BASE_URL = 'http://127.0.0.1:8001'
-$env:RESULTS_FILE = 'code\tests\javascript\stage2_test_results.txt'
-node 'code\tests\javascript\test_runner.js'
+```bash
+bash code/tests/javascript/run_stage2_tests.sh --docker
 ```
 
-Tests modify the budget and create/delete records and tokens; use disposable
-data. The command overwrites the saved Stage 2 results. Do **not** use
+Each run **deletes all Docker Stage 2 database data** and overwrites the
+[Stage 2 results](code/tests/javascript/stage2_test_results.txt). Do not use
 `run_tests.sh`: it resets the Stage 1 database.
 
 Stop Docker without deleting its data:
@@ -104,50 +101,39 @@ Adding `--volumes` deletes the Docker database.
 
 #### Local Laravel
 
-Use Ubuntu/WSL or macOS, PHP 8.4+ with `pdo_mysql`, Composer, MySQL,
-`mysqladmin`, OpenSSL, and `unzip`. MySQL must already be running and port
-`8000` must be free. The setup creates a **separate** `finance_stage2`
-database and user; it does not use or reset Stage 1's `finance_db`. On
-Linux/WSL it may ask for your `sudo` password. On macOS, set
-`MYSQL_ROOT_PASSWORD` if the MySQL root account requires one.
+- **PHP:** 8.4+ with `pdo_mysql`, Composer, MySQL, `mysqladmin`, OpenSSL, and `unzip`.
+- **Node.js:** verified with `22.22.1`.
+- **Port:** `8000` must be free.
+
+Start MySQL, then set up and start Stage 2 from Ubuntu/WSL or macOS:
 
 ```bash
 bash code/conversion/run.sh
 ```
 
-The launcher applies migrations and seeders and starts Laravel on port `8000`.
-It generates a password in `code/stage2/.env` and saves an existing `.env`
-as `.env.backup`; never commit either file. Setup refuses to overwrite
-differing application files or reuse an unrelated database/account. See the
-[conversion guide](code/conversion/README.md) for recovery and reruns.
+Setup uses a separate `finance_stage2` database and may ask for a password.
+Do not commit the generated `code/stage2/.env` or `.env.backup`. See the
+[conversion guide](code/conversion/README.md) for setup details and recovery.
+
+Open the [Stage 2 API test page](http://localhost:8000/finance_api_test.html)
+to test endpoints against the local server. The page changes Stage 2 data.
 
 Run the same tests against the local server from another terminal:
 
 ```bash
-API_BASE_URL=http://127.0.0.1:8000 \
-RESULTS_FILE=code/tests/javascript/stage2_test_results.txt \
-node code/tests/javascript/test_runner.js
+bash code/tests/javascript/run_stage2_tests.sh
 ```
 
-The same test side effects apply; use a disposable Stage 2 database.
-Seeding adds the local-only demo accounts `john` / `Secret123` and `admin` /
-`Admin123` if absent, without resetting existing users. Do not use these
-accounts in production. Like Stage 1, all authenticated users share the same
-finance records. Stage 1 records and tokens are not copied.
+Each run **deletes all local Stage 2 database data** and overwrites the saved
+Stage 2 results. Use only disposable data.
+
+Both Stage 2 setups use the local-only demo accounts `john` / `Secret123` and
+`admin` / `Admin123`. They do not copy Stage 1 records or tokens. Running
+`test_runner.js` directly does not reset either database. See the
+[endpoint tutorial](presentation/api-tutorial.md) for manual requests.
 
 Recorded results: [Stage 1](code/tests/javascript/test_results.txt) and
 [Stage 2](code/tests/javascript/stage2_test_results.txt).
-The optional Stage 2 PHPUnit suite defaults to an in-memory SQLite database and requires
-PHP's `pdo_sqlite` extension:
-
-```bash
-cd code/stage2
-php artisan test
-```
-
-The suite migrates and modifies its configured test database. Environment
-variables such as `DB_CONNECTION` and `DB_DATABASE` can override the in-memory
-defaults; if set, ensure they point to a disposable database, never Stage 1.
 
 ## Repository layout
 

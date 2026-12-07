@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -24,7 +25,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Login successful',
-            'token' => $user->createToken('api-token', ['*'], now()->addHour())->plainTextToken,
+            'token' => Str::after($user->createToken('api-token', ['*'], now()->addHour())->plainTextToken, '|'),
             'user' => $input->username,
             'expires_in' => 3600,
         ]);
