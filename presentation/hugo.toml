@@ -1,0 +1,7 @@
+baseURL = 'https://kidwella2.github.io/personal-finance-api/'
+title = 'Personal Finance API'
+
+[[module.mounts]]
+source = '.'
+target = 'content'
+files = ['*.md']

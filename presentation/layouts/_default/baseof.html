@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ with .Title }}{{ . }}{{ else }}{{ .File.BaseFileName | humanize | title }}{{ end }} | {{ .Site.Title }}{{ end }}</title>
+</head>
+<body>
+  <header><a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a></header>
+  <main>
+    {{ block "main" . }}{{ end }}
+  </main>
+</body>
+</html>

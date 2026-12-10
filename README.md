@@ -135,6 +135,14 @@ Both Stage 2 setups use the local-only demo accounts `john` / `Secret123` and
 Recorded results: [Stage 1](code/tests/javascript/test_results.txt) and
 [Stage 2](code/tests/javascript/stage2_test_results.txt).
 
+## Documentation site
+
+The Hugo site uses the tutorial and comparison in `presentation/`. To build
+it locally, install Hugo 0.154.5 or later and run `hugo --source presentation`.
+The GitHub Actions workflow builds and publishes the site on pushes to `main`;
+repository Settings > Pages must use **GitHub Actions** as the source. After
+deployment, the site is available at https://kidwella2.github.io/personal-finance-api/.
+
 ## Repository layout
 
 - `code/stage1/api/` contains the PHP API, its runtime files, and setup instructions.
@@ -163,3 +171,5 @@ Setup and running guidance was informed by these Module 1 PDFs:
 
 GitHub Copilot Chat in VS Code was used to streamline edits to existing files.
 Its suggestions were reviewed, and the implementation and tests were checked.
+The Hugo layouts and Pages workflow were adapted from
+[hw5-docs](https://github.com/kidwella2/hw5-docs).

@@ -11,6 +11,9 @@
 *.sln.docstates
 *.env
 /code/stage2/.env.docker
+/presentation/public/
+/presentation/resources/
+/presentation/.hugo_build.lock
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs

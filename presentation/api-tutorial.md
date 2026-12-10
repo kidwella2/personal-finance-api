@@ -7,29 +7,81 @@ paginate: true
 # Personal Finance API
 
 ## Endpoint tutorial
+ 
+ASE 230 learning API · Stage 2: `http://localhost:8001` (Docker) or
+`http://localhost:8000` (local Laravel)
 
-ASE 230 learning API · `http://localhost:8080`
-
-Requests and responses use JSON; MySQL stores the finance data.
+Requests and responses use JSON. MySQL stores the finance data.
 
 ---
 
-## Stage 2 setup
+## Stage 2: Docker setup
 
-For Docker (preferred), use Docker Engine, Compose v2, and OpenSSL:
+From the repository root in Ubuntu/WSL2 or macOS, with Docker Engine,
+Compose v2, OpenSSL, and Node.js (tested with `22.22.1`). Start Docker
+and leave port `8001` free:
+
+Start:
 
 ```bash
 bash code/stage2/setup.sh
 ```
 
-It serves the API at `http://localhost:8001` using a separate MySQL volume,
-without exposing MySQL on host port `3306`. Deleting the volume deletes its
-database. Alternatively, with PHP 8.4+, Composer, and MySQL on Ubuntu/WSL or
-macOS, run `bash code/conversion/run.sh` for the local API on port `8000`.
-Local credentials are in the ignored `.env` or `.env.docker` files; do not
-commit them. See the root README for acceptance test commands.
-Demo accounts below are local-only. Acceptance tests change the budget and
-create/delete records and tokens, so run them against disposable data.
+MySQL runs in a separate container without publishing port `3306`.
+
+**Tests delete all Stage 2 Docker database data.** Use disposable data.
+
+Test:
+
+```bash
+bash code/tests/javascript/run_stage2_tests.sh --docker
+```
+
+Stop:
+
+```bash
+docker compose --env-file code/stage2/.env.docker \
+  -f code/stage2/compose.yaml down
+```
+
+Stopping preserves the volume; adding `--volumes` deletes it.
+
+---
+
+## Stage 2: local setup
+
+With PHP 8.4+ (`pdo_mysql`), Composer 2.8+, MySQL, `mysqladmin`, OpenSSL,
+`unzip`, and Node.js, start MySQL, leave port `8000` free, and run from the
+repository root:
+
+Start:
+
+```bash
+bash code/conversion/run.sh
+```
+
+**Tests delete all local Stage 2 database data.** Use disposable data.
+
+Test in another terminal:
+
+```bash
+bash code/tests/javascript/run_stage2_tests.sh
+```
+
+---
+
+## Stage 2 API
+
+Laravel 13 uses controllers, Eloquent, migrations, and Sanctum for the same
+Stage 1 contract. Finance records are shared, not per-user. Routes have no
+`/api` prefix.
+
+Stage 2 uses separate databases and does not import Stage 1 data or tokens.
+Keep generated `.env` and `.env.docker` credentials private.
+See the [README](../README.md#stage-2-laravel-api) for setup details.
+
+[Acceptance criteria](../plan/acceptance.md) ·
+[Recorded results and comparison](./comparison.md)
 
 ---
 
@@ -48,10 +100,8 @@ Local demo accounts only:
 | `john` | `Secret123` |
 | `admin` | `Admin123` |
 
-Login returns a random token that expires after one hour (`expires_in` is in
-seconds).
-The API also accepts unauthenticated `OPTIONS` preflight requests with an empty
-response.
+Login returns a new token that expires after one hour; Sanctum stores its
+hash. Missing, invalid, or expired tokens return `401`.
 
 ---
 
@@ -92,8 +142,8 @@ The map includes every supported finance route.
 {"message":"Login successful","token":"<token>","user":"john","expires_in":3600}
 ```
 
-Missing credentials return `400`; invalid credentials return `401`. Errors have
-the form `{"error":"..."}`.
+Missing credentials return `400`; invalid credentials return `401`. Errors
+have the form `{"error":"..."}`.
 
 ---
 
@@ -180,7 +230,8 @@ An unknown transaction returns `404`.
 **Authentication:** Bearer token  
 **Input:** Required `month` query parameter in `YYYY-MM` format; no body.
 
-**Output — `200`:** Month totals and remaining balance.
+**Output — `200`:** Month totals and remaining balance. The budget is `0` if
+the current budget is for another month; recurring items apply every month.
 
 ```json
 {
@@ -196,10 +247,18 @@ Invalid or missing month returns `400`.
 
 ---
 
+## Method and error responses
+
+Validation errors return `400`, authentication errors `401`, and unknown
+resources `404`. Successful deletes return `204` with no body. A wrong method
+returns `405` with an `Allow` header.
+
+---
+
 ## Request/response examples
 
 ```bash
-curl -i -X POST http://localhost:8080/transactions \
+curl -i -X POST http://localhost:8001/transactions \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"month":"2026-01","name":"gas","amount":40.87}'
@@ -210,7 +269,7 @@ curl -i -X POST http://localhost:8080/transactions \
 **Failed request:**
 
 ```bash
-curl -i -X POST http://localhost:8080/transactions \
+curl -i -X POST http://localhost:8001/transactions \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"month":"2026-01","name":"gas","amount":-1}'
