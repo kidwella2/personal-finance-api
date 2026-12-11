@@ -6,9 +6,11 @@ STAGE2_DIR="$(cd "$SCRIPT_DIR/../../stage2" && pwd)"
 
 command -v node >/dev/null 2>&1 || { echo "ERROR: Node.js is required." >&2; exit 1; }
 
-mode=local
-if [ "${1:-}" = "--docker" ]; then
-    mode=docker
+mode=docker
+if [ "${1:-}" = "--local" ]; then
+    mode=local
+    shift
+elif [ "${1:-}" = "--docker" ]; then
     shift
 fi
 for arg in "$@"; do
@@ -26,6 +28,7 @@ if [ "$mode" = docker ]; then
     fi
     "${COMPOSE[@]}" exec -T app php artisan migrate:fresh --seed --force
     export API_BASE_URL=http://127.0.0.1:8001
+    export RESULTS_FILE=code/tests/javascript/stage2_test_results.txt
 else
     if [ -f "$STAGE2_DIR/bootstrap/cache/config.php" ]; then
         echo "ERROR: Clear the cached Laravel configuration before running tests." >&2
@@ -36,8 +39,8 @@ else
         DB_DATABASE=finance_stage2 DB_USERNAME=finance_stage2 DB_URL= DB_SOCKET= \
         php artisan migrate:fresh --seed --force
     export API_BASE_URL=http://127.0.0.1:8000
+    export RESULTS_FILE=code/tests/javascript/stage2_local_test_results.txt
 fi
 
 cd "$STAGE2_DIR/../.."
-export RESULTS_FILE=code/tests/javascript/stage2_test_results.txt
 exec node "$SCRIPT_DIR/test_runner.js" "$@"

@@ -34,8 +34,11 @@ MySQL runs in a separate container without publishing port `3306`.
 Test:
 
 ```bash
-bash code/tests/javascript/run_stage2_tests.sh --docker
+bash code/tests/javascript/run_stage2_tests.sh
 ```
+
+The runner defaults to Docker on port `8001`; use `--local` to test the local
+Laravel server on port `8000`.
 
 Stop:
 
@@ -65,7 +68,7 @@ bash code/conversion/run.sh
 Test in another terminal:
 
 ```bash
-bash code/tests/javascript/run_stage2_tests.sh
+bash code/tests/javascript/run_stage2_tests.sh --local
 ```
 
 ---

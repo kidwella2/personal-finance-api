@@ -33,7 +33,8 @@ Each test wrapper resets its target database: use disposable data. See the
 |---|---|---|---|
 | Stage 1, NGINX on port 8080 | All tests pass | 30 passed, 0 failed | [Stage 1 results](../code/tests/javascript/test_results.txt) |
 | Stage 2, Docker on port 8001 | All tests pass | 30 passed, 0 failed | [Stage 2 results](../code/tests/javascript/stage2_test_results.txt) |
+| Stage 2, local Laravel on port 8000 | All tests pass | 30 passed, 0 failed | [Local Stage 2 results](../code/tests/javascript/stage2_local_test_results.txt) |
 
 These saved results include authentication, CRUD, validation, reporting, and
-method handling; they are not a new test run. Rerunning local or Docker Stage 2
-tests overwrites the Stage 2 results file.
+method handling. Local and Docker runs save to separate files so that one
+does not overwrite the other.

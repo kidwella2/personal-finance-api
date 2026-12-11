@@ -40,6 +40,9 @@ Start NGINX and the API:
 bash code/stage1/api/start_server.sh
 ```
 
+If startup reports `ERROR: NGINX failed to start.`, check whether another
+service is using port `8080` and free the port before retrying.
+
 Open the [API test page](http://localhost:8080/finance_api_test.html), click
 **POST /login**, and use the buttons to test the endpoints.
 
@@ -84,8 +87,11 @@ changes Stage 2 data; use disposable data.
 Run the automated API tests:
 
 ```bash
-bash code/tests/javascript/run_stage2_tests.sh --docker
+bash code/tests/javascript/run_stage2_tests.sh
 ```
+
+The test runner defaults to Docker (port `8001`). Add `--local` to select the
+local Laravel server on port `8000`.
 
 Each run **deletes all Docker Stage 2 database data** and overwrites the
 [Stage 2 results](code/tests/javascript/stage2_test_results.txt). Do not use
@@ -101,7 +107,7 @@ Adding `--volumes` deletes the Docker database.
 
 #### Local Laravel
 
-- **PHP:** 8.4+ with `pdo_mysql`, Composer, MySQL, `mysqladmin`, OpenSSL, and `unzip`.
+- **PHP:** 8.4+ with `pdo_mysql`, Composer 2.8+, MySQL, `mysqladmin`, OpenSSL, and `unzip`.
 - **Node.js:** verified with `22.22.1`.
 - **Port:** `8000` must be free.
 
@@ -121,11 +127,12 @@ to test endpoints against the local server. The page changes Stage 2 data.
 Run the same tests against the local server from another terminal:
 
 ```bash
-bash code/tests/javascript/run_stage2_tests.sh
+bash code/tests/javascript/run_stage2_tests.sh --local
 ```
 
 Each run **deletes all local Stage 2 database data** and overwrites the saved
-Stage 2 results. Use only disposable data.
+[local Stage 2 results](code/tests/javascript/stage2_local_test_results.txt).
+Use only disposable data.
 
 Both Stage 2 setups use the local-only demo accounts `john` / `Secret123` and
 `admin` / `Admin123`. They do not copy Stage 1 records or tokens. Running
@@ -133,7 +140,8 @@ Both Stage 2 setups use the local-only demo accounts `john` / `Secret123` and
 [endpoint tutorial](presentation/api-tutorial.md) for manual requests.
 
 Recorded results: [Stage 1](code/tests/javascript/test_results.txt) and
-[Stage 2](code/tests/javascript/stage2_test_results.txt).
+[Stage 2 Docker](code/tests/javascript/stage2_test_results.txt) and
+[Stage 2 local](code/tests/javascript/stage2_local_test_results.txt).
 
 ## Documentation site
 
@@ -151,6 +159,7 @@ deployment, the site is available at https://kidwella2.github.io/personal-financ
 - `code/conversion/` contains the Stage 2 setup scripts and guidance.
 - `code/tests/` contains the API test runners.
 - `presentation/` contains the endpoint tutorial.
+- `presentation/comparison.md` compares the stages and links to test results.
 - `plan/HW4_plan_stage2.md` contains the Stage 2 milestones.
 - `plan/acceptance.md` contains the acceptance criteria.
 

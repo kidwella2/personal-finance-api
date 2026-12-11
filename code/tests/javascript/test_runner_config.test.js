@@ -49,26 +49,29 @@ test('Stage 2 tests reset the selected database before running', { skip: process
         const run = (...args) => spawnSync('bash', [path.join(tests, 'run_stage2_tests.sh'), ...args], { env, encoding: 'utf8' });
         assert.equal(run().status, 0);
         assert.equal(fs.readFileSync(env.LOG, 'utf8'),
-            `finance_stage2 127.0.0.1 artisan migrate:fresh --seed --force\nhttp://127.0.0.1:8000 code/tests/javascript/stage2_test_results.txt ${dir}\n`);
-
-        env.FAIL_RESET = '1';
-        assert.equal(run().status, 1);
-        assert.equal(fs.readFileSync(env.LOG, 'utf8'), 'finance_stage2 127.0.0.1 artisan migrate:fresh --seed --force\n');
-
-        delete env.FAIL_RESET;
-        fs.writeFileSync(env.LOG, '');
-        assert.equal(run('--docker').status, 0);
-        assert.equal(fs.readFileSync(env.LOG, 'utf8'),
             `docker-check\ndocker-reset\nhttp://127.0.0.1:8001 code/tests/javascript/stage2_test_results.txt ${dir}\n`);
 
         env.FAIL_RESET = '1';
         fs.writeFileSync(env.LOG, '');
-        assert.equal(run('--docker').status, 1);
+        assert.equal(run().status, 1);
         assert.equal(fs.readFileSync(env.LOG, 'utf8'), 'docker-check\ndocker-reset\n');
 
+        delete env.FAIL_RESET;
         fs.writeFileSync(env.LOG, '');
-        assert.equal(run('--dockerr').status, 1);
+        assert.equal(run('--local').status, 0);
+        assert.equal(fs.readFileSync(env.LOG, 'utf8'),
+            `finance_stage2 127.0.0.1 artisan migrate:fresh --seed --force\nhttp://127.0.0.1:8000 code/tests/javascript/stage2_local_test_results.txt ${dir}\n`);
+
+        env.FAIL_RESET = '1';
+        fs.writeFileSync(env.LOG, '');
+        assert.equal(run('--local').status, 1);
+        assert.equal(fs.readFileSync(env.LOG, 'utf8'), 'finance_stage2 127.0.0.1 artisan migrate:fresh --seed --force\n');
+
+        fs.writeFileSync(env.LOG, '');
+        assert.equal(run('--local', '--docker').status, 1);
         assert.equal(fs.readFileSync(env.LOG, 'utf8'), '');
+
+        assert.equal(run('--dockerr').status, 1);
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
